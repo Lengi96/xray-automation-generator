@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum IntegrationMode {
+  MOCK
+  LIVE
+}
+
+enum IntegrationProvider {
+  XRAY_JIRA
+  MOCK_XRAY
+}
+
+enum ManualStatus {
+  MANUAL
+  AUTOMATED
+  DRAFT
+}
+
+enum SourceMode {
+  MOCK
+  LIVE
+  PASTE
+}
+
+enum GenerationStatus {
+  COMPLETED
+  WARNING
+  FAILED
+}
+
+enum AutomationClassification {
+  FULLY_AUTOMATABLE
+  PARTIALLY_AUTOMATABLE
+  MANUAL_ONLY
+  REQUIRES_TEST_DESIGN_IMPROVEMENT
+}
+
+enum ArtifactType {
+  GHERKIN
+  PLAYWRIGHT
+  NOTES
+  SUMMARY_JSON
+  SUMMARY_MARKDOWN
+}
+
+model Project {
+  id                 String              @id @default(cuid())
+  name               String
+  slug               String              @unique
+  jiraProjectKey     String?
+  description        String?
+  integrationConfigs IntegrationConfig[]
+  testCases          ImportedTestCase[]
+  generationRuns     GenerationRun[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+model IntegrationConfig {
+  id                String              @id @default(cuid())
+  projectId         String?
+  project           Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  name              String
+  provider          IntegrationProvider
+  mode              IntegrationMode
+  jiraBaseUrl       String?
+  jiraProjectKey    String?
+  xrayBaseUrl       String?
+  credentialsHint   String?
+  isActive          Boolean             @default(true)
+  metadata          Json?
+  importedTestCases ImportedTestCase[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+}
+
+model ImportedTestCase {
+  id                  String              @id @default(cuid())
+  projectId           String?
+  project             Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  integrationConfigId String?
+  integrationConfig   IntegrationConfig?  @relation(fields: [integrationConfigId], references: [id], onDelete: SetNull)
+  externalIssueId     String?
+  externalKey         String              @unique
+  xrayTestId          String?
+  title               String
+  summary             String?
+  preconditions       String[]
+  labels              String[]
+  priority            String?
+  component           String?
+  linkedIssueKeys     String[]
+  manualStatus        ManualStatus        @default(MANUAL)
+  sourceMode          SourceMode
+  rawPayload          Json?
+  normalizedContent   Json?
+  importedAt          DateTime            @default(now())
+  steps               ImportedTestStep[]
+  generationRuns      GenerationRun[]
+  artifacts           GeneratedArtifact[]
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+}
+
+model ImportedTestStep {
+  id                 String           @id @default(cuid())
+  testCaseId         String
+  testCase           ImportedTestCase @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  orderIndex         Int
+  rawAction          String
+  rawExpected        String?
+  normalizedAction   String?
+  normalizedExpected String?
+  isAmbiguous        Boolean          @default(false)
+  isMissingExpected  Boolean          @default(false)
+  warnings           String[]
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+}
+
+model GenerationRun {
+  id                   String                @id @default(cuid())
+  projectId            String?
+  project              Project?              @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  testCaseId           String
+  testCase             ImportedTestCase      @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  inputHash            String
+  generatorVersion     String
+  status               GenerationStatus
+  automationAssessment AutomationAssessment?
+  artifacts            GeneratedArtifact[]
+  createdAt            DateTime              @default(now())
+}
+
+model AutomationAssessment {
+  id                     String                   @id @default(cuid())
+  generationRunId        String                   @unique
+  generationRun          GenerationRun            @relation(fields: [generationRunId], references: [id], onDelete: Cascade)
+  classification         AutomationClassification
+  confidence             Int
+  explanation            String
+  blockers               Json
+  missingInformation     Json
+  flakinessRisks         Json
+  recommendedRefactoring Json
+  reusableAbstractions   Json
+  createdAt              DateTime                 @default(now())
+}
+
+model GeneratedArtifact {
+  id              String           @id @default(cuid())
+  generationRunId String?
+  generationRun   GenerationRun?   @relation(fields: [generationRunId], references: [id], onDelete: Cascade)
+  testCaseId      String
+  testCase        ImportedTestCase @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  type            ArtifactType
+  language        String?
+  content         String
+  metadata        Json?
+  createdAt       DateTime         @default(now())
+}
