@@ -1,37 +1,27 @@
 import Link from "next/link";
 
-import { Badge } from "@/components/badge";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/", label: "Dashboard" },
-  { href: "/integrations", label: "Integration Setup" },
-  { href: "/history", label: "History" }
+  { href: "/", label: "Übersicht" },
+  { href: "/cases", label: "Analyse" }
 ];
 
 export function AppShell({
   currentPath,
-  modeLabel,
   children
 }: {
   currentPath: string;
-  modeLabel: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(37,99,235,0.08),_transparent_28%),linear-gradient(180deg,_#f8fafc_0%,_#f5f7fb_100%)] text-slate-950">
-      <div className="mx-auto min-h-screen w-full max-w-[1680px] px-5 py-6 lg:px-8 xl:px-10">
-        <header className="mb-6 rounded-[30px] border border-slate-200 bg-white px-5 py-4 shadow-[0_16px_50px_-40px_rgba(15,23,42,0.28)]">
-          <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+    <div className="min-h-screen bg-[linear-gradient(180deg,_#f8fafc_0%,_#f4f7fb_100%)] text-slate-950">
+      <div className="mx-auto min-h-screen w-full max-w-[1760px] px-5 py-5 lg:px-8 xl:px-10">
+        <header className="mb-8 border-b border-slate-200/80 pb-5">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div className="max-w-3xl">
-              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">QA Consulting Showcase</p>
-              <div className="mt-3 flex flex-col gap-2 xl:flex-row xl:items-center xl:gap-4">
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-950">Xray Test Case to Automation Generator</h1>
-                <Badge tone={modeLabel === "Live" ? "warning" : "info"}>{modeLabel} Mode</Badge>
-              </div>
-              <p className="mt-3 text-sm leading-6 text-slate-500">
-                Traceable transformation from manual Xray tests to reviewable BDD assets and realistic Playwright foundations.
-              </p>
+              <p className="text-[11px] uppercase tracking-[0.22em] text-slate-400">Xray → Automation</p>
+              <h1 className="mt-2 text-xl font-semibold tracking-tight text-slate-950">Testfall rein. Gherkin und Code raus.</h1>
             </div>
 
             <nav className="flex flex-wrap gap-2">
@@ -43,7 +33,7 @@ export function AppShell({
                     "rounded-full px-4 py-2.5 text-sm font-medium transition",
                     currentPath === item.href
                       ? "bg-blue-600 text-white"
-                      : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                      : "text-slate-500 hover:bg-slate-100 hover:text-slate-950"
                   )}
                 >
                   {item.label}

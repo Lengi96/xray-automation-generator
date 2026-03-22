@@ -5,7 +5,6 @@ import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/badge";
 import { CodeBlock } from "@/components/code-block";
 import { Panel } from "@/components/panel";
-import { env } from "@/lib/env";
 import { titleCase } from "@/lib/utils";
 import { getCaseAnalysis } from "@/services/pipeline-service";
 
@@ -66,10 +65,8 @@ export default async function CaseDetailPage({
     notFound();
   }
 
-  const modeLabel = env.INTEGRATION_MODE === "live" ? "Live" : "Mock";
-
   return (
-    <AppShell currentPath="" modeLabel={modeLabel}>
+    <AppShell currentPath="/cases">
       <div className="space-y-6">
         <Panel className="px-7 py-7 lg:px-8">
           <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">

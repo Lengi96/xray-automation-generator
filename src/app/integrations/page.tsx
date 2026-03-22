@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/badge";
 import { Panel } from "@/components/panel";
-import { authEnabled, databaseEnabled, env } from "@/lib/env";
+import { authEnabled, databaseEnabled } from "@/lib/env";
 import { getActiveIntegrationProfile } from "@/services/import-service";
 
 const envRows = [
@@ -17,10 +17,9 @@ const envRows = [
 
 export default async function IntegrationsPage() {
   const profile = await getActiveIntegrationProfile();
-  const modeLabel = env.INTEGRATION_MODE === "live" ? "Live" : "Mock";
 
   return (
-    <AppShell currentPath="/integrations" modeLabel={modeLabel}>
+    <AppShell currentPath="/integrations">
       <div className="space-y-6">
         <Panel title="Integration Setup" subtitle="Three moving parts. No hidden setup.">
           <div className="grid gap-4 xl:grid-cols-3">
