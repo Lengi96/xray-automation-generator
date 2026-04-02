@@ -13,6 +13,7 @@ import {
   downloadCaseFeature,
   downloadCaseNotes,
   downloadCasePackage,
+  downloadXrayCucumberPackage,
   downloadXrayExport
 } from "@/lib/upload-export";
 import { titleCase } from "@/lib/utils";
@@ -143,6 +144,13 @@ export function UploadResultsWorkspace() {
                   className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
                 >
                   Xray-Export (alle)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void downloadXrayCucumberPackage(analyses)}
+                  className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
+                >
+                  Xray Cucumber Paket
                 </button>
               </div>
             </div>
