@@ -9,32 +9,27 @@ import { getActiveIntegrationProfile, getImportedTestCase, listImportedTestCases
 import { normalizeImportedTestCase } from "@/services/normalization-service";
 import { generatePlaywrightSkeleton } from "@/services/playwright-generation-service";
 
-function buildCaseAnalysis(source: ImportedTestCase): CaseAnalysis {
+export function buildCaseAnalysis(source: ImportedTestCase): CaseAnalysis {
   const normalized = normalizeImportedTestCase(source);
   const assessment = assessAutomationSuitability(normalized);
   const gherkin = generateGherkin(normalized, assessment);
   const playwright = generatePlaywrightSkeleton(normalized, assessment);
 
-  const draft = caseAnalysisSchema.parse({
+  // Build a partial draft (unvalidated) solely to produce notes that reference the full analysis shape.
+  const draft: CaseAnalysis = {
     source,
     normalized,
     assessment,
-    artifacts: {
-      gherkin,
-      playwright,
-      notesMarkdown: "",
-      summaryJson: ""
-    }
-  });
+    artifacts: { gherkin, playwright, notesMarkdown: "", summaryJson: "" }
+  };
+  const notesMarkdown = generateNotesMarkdown(draft);
+  const summaryJson = generateSummaryJson({ ...draft, artifacts: { ...draft.artifacts, notesMarkdown } });
 
   return caseAnalysisSchema.parse({
-    ...draft,
-    artifacts: {
-      gherkin,
-      playwright,
-      notesMarkdown: generateNotesMarkdown(draft),
-      summaryJson: generateSummaryJson(draft)
-    }
+    source,
+    normalized,
+    assessment,
+    artifacts: { gherkin, playwright, notesMarkdown, summaryJson }
   });
 }
 

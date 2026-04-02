@@ -70,6 +70,15 @@ export const normalizedTestCaseSchema = z.object({
 
 export type NormalizedTestCase = z.infer<typeof normalizedTestCaseSchema>;
 
+export const assessmentSignalSchema = z.object({
+  type: z.enum(["visual", "external", "async", "missing_expected", "ambiguous", "multiple_actions", "split_recommendation"]),
+  stepIndex: z.number().optional(),
+  deduction: z.number(),
+  description: z.string()
+});
+
+export type AssessmentSignal = z.infer<typeof assessmentSignalSchema>;
+
 export const assessmentSchema = z.object({
   classification: automationClassificationSchema,
   confidence: z.number().min(0).max(100),
@@ -79,7 +88,8 @@ export const assessmentSchema = z.object({
   flakinessRisks: z.array(z.string()),
   recommendations: z.array(z.string()),
   reusableAbstractions: z.array(z.string()),
-  notes: z.array(z.string())
+  notes: z.array(z.string()),
+  signals: z.array(assessmentSignalSchema).default([])
 });
 
 export type AutomationAssessment = z.infer<typeof assessmentSchema>;

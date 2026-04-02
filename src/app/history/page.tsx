@@ -4,7 +4,6 @@ import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/badge";
 import { Panel } from "@/components/panel";
-import { env } from "@/lib/env";
 import { titleCase } from "@/lib/utils";
 import { getHistoryItems } from "@/services/pipeline-service";
 
@@ -17,10 +16,9 @@ function toneForClassification(classification: string) {
 
 export default async function HistoryPage() {
   const items = await getHistoryItems();
-  const modeLabel = env.INTEGRATION_MODE === "live" ? "Live" : "Mock";
 
   return (
-    <AppShell currentPath="/history" modeLabel={modeLabel}>
+    <AppShell currentPath="/history">
       <Panel title="Generation History" subtitle="Recent runs only.">
         <div className="overflow-hidden rounded-[26px] border border-slate-200">
           <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
